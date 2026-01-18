@@ -16,6 +16,53 @@
     display: flex;
     /* Ensure alignment */
     align-items: center;
+    justify-content: space-between;
+}
+
+.sidebar-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.action-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.action-btn:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.mini-plus {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background-color: var(--bg-secondary);
+    border-radius: 50%;
+}
+
+.creation-input-container {
+    padding: 5px 10px;
+}
+
+.creation-input-container input {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--accent-color);
+    color: var(--text-primary);
+    padding: 4px 8px;
+    border-radius: 4px;
+    outline: none;
+    font-size: 0.9rem;
 }
 
 .file-list {

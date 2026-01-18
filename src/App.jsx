@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import Editor from './components/Editor';
+import TabBar from './components/TabBar';
 import './App.css';
 
 function App() {
-  const [currentPath, setCurrentPath] = useState(null); // Path of currently open file
+  const [tabs, setTabs] = useState([]); // Array of { name, path }
+  const [activeTabIndex, setActiveTabIndex] = useState(-1);
   const [vaultPath, setVaultPath] = useState(null); // Root folder
   const [files, setFiles] = useState([]); // File tree
 
@@ -28,16 +30,44 @@ function App() {
 
   const handleFileSelect = (file) => {
     if (file.type === 'file') {
-      setCurrentPath(file.path);
+      openFile(file.name, file.path);
     }
   };
 
-  const handleNavigate = (linkTarget) => {
-    // Simple recursive search through files
+  const openFile = (name, path) => {
+    const existingTabIndex = tabs.findIndex(t => t.path === path);
+    if (existingTabIndex !== -1) {
+      setActiveTabIndex(existingTabIndex);
+    } else {
+      const newTabs = [...tabs, { name, path }];
+      setTabs(newTabs);
+      setActiveTabIndex(newTabs.length - 1);
+    }
+  };
+
+  const closeTab = (index) => {
+    const newTabs = tabs.filter((_, i) => i !== index);
+    setTabs(newTabs);
+    if (activeTabIndex >= index) {
+      // Adjust active index
+      if (newTabs.length === 0) {
+        setActiveTabIndex(-1);
+      } else if (activeTabIndex === index) {
+        // If we closed the active tab, go to previous, or 0
+        setActiveTabIndex(Math.max(0, index - 1));
+      } else {
+        // We closed a tab before the active one
+        setActiveTabIndex(activeTabIndex - 1);
+      }
+    }
+  };
+
+  const handleNavigate = async (linkTarget) => {
+    console.log("Navigating to:", linkTarget);
+
+    // 1. Check if file exists in our file list (recursive search)
     const findFile = (items) => {
       for (const item of items) {
-        // Check exact match or match with .md extension
-        // Assuming linkTarget doesn't include .md usually
         if (item.type === 'file' && (item.name === linkTarget || item.name === `${linkTarget}.md`)) {
           return item;
         }
@@ -50,14 +80,56 @@ function App() {
     };
 
     const targetFile = findFile(files);
+
     if (targetFile) {
-      setCurrentPath(targetFile.path);
+      // File exists, open it in new tab (or switch)
+      // User requested "open in a new tab"
+      openFile(targetFile.name, targetFile.path);
     } else {
-      // Optional: Suggest creation or create it immediately.
-      // For now, just log or show a polite alert?
-      console.log(`File not found: ${linkTarget}`);
-      // TODO: Implement file creation logic here
-      // e.g. window.electronAPI.writeFile(path.join(vaultPath, linkTarget + '.md'), '')
+      // File does not exist. Create, then open.
+      console.log(`File not found: ${linkTarget}, creating...`);
+      const fileName = linkTarget.endsWith('.md') ? linkTarget : `${linkTarget}.md`;
+      const newPath = `${vaultPath}/${fileName}`;
+
+      try {
+        await window.electronAPI.writeFile(newPath, `# ${linkTarget}\n\nCreated automatically.`);
+        await refreshFiles(vaultPath);
+        // After refresh, we can open it.
+        // We know the path and name.
+        openFile(fileName, newPath);
+      } catch (e) {
+        console.error("Failed to auto-create file", e);
+      }
+    }
+  };
+
+  const handleCreateFile = async (fileName) => {
+    // fileName comes from Sidebar input now
+    if (fileName) {
+      const finalName = fileName.endsWith('.md') ? fileName : `${fileName}.md`;
+      const newPath = `${vaultPath}/${finalName}`;
+
+
+      try {
+        await window.electronAPI.writeFile(newPath, '');
+        await refreshFiles(vaultPath);
+        openFile(finalName, newPath);
+      } catch (e) {
+        console.error("Failed to create file", e);
+        // alert("Failed to create file"); // Remove alert for smoother UX or show toast later
+      }
+    }
+  };
+
+  const handleCreateFolder = async (folderName) => {
+    if (folderName) {
+      const newPath = `${vaultPath}/${folderName}`;
+      try {
+        await window.electronAPI.createDirectory(newPath);
+        await refreshFiles(vaultPath);
+      } catch (e) {
+        console.error("Failed to create folder", e);
+      }
     }
   };
 
@@ -69,11 +141,23 @@ function App() {
             files={files}
             onFileSelect={handleFileSelect}
             vaultPath={vaultPath}
-            currentPath={currentPath}
+            currentPath={tabs[activeTabIndex]?.path}
+            onCreateFile={handleCreateFile}
+            onCreateFolder={handleCreateFolder}
           />
           <main className="main-content">
-            {currentPath ? (
-              <Editor filePath={currentPath} onNavigate={handleNavigate} />
+            <TabBar
+              tabs={tabs}
+              activeTabIndex={activeTabIndex}
+              onTabSelect={setActiveTabIndex}
+              onTabClose={closeTab}
+            />
+            {activeTabIndex !== -1 && tabs[activeTabIndex] ? (
+              <Editor
+                key={tabs[activeTabIndex].path} // Key guarantees re-mount on tab switch if needed or proper diffing
+                filePath={tabs[activeTabIndex].path}
+                onNavigate={handleNavigate}
+              />
             ) : (
               <div className="empty-state">
                 <p>No file open</p>

@@ -36,14 +36,29 @@ export const wikiLinkPlugin = (onLinkClick) => {
         {
             decorations: (v) => v.decorations,
             eventHandlers: {
-                mousedown: (e, view) => {
-                    const target = e.target;
-                    if (target.classList.contains(wikiLinkClass)) {
+                click: (e, view) => {
+                    const target = e.target.closest(`.${wikiLinkClass}`);
+                    if (target) {
                         const linkTarget = target.getAttribute("data-link-target");
-                        if (linkTarget && onLinkClick) {
-                            e.preventDefault();
-                            onLinkClick(linkTarget);
+                        // User asked to stick to Cmd/Ctrl + Click
+                        if (e.metaKey || e.ctrlKey) {
+                            if (linkTarget && onLinkClick) {
+                                e.preventDefault();
+                                onLinkClick(linkTarget);
+                            }
                         }
+                    }
+                },
+                mousemove: (e, view) => {
+                    const target = e.target.closest(`.${wikiLinkClass}`);
+                    if (target) {
+                        if (e.metaKey || e.ctrlKey) {
+                            view.contentDOM.style.cursor = 'pointer';
+                        } else {
+                            view.contentDOM.style.cursor = 'text';
+                        }
+                    } else {
+                        view.contentDOM.style.cursor = 'auto';
                     }
                 }
             }

@@ -7,7 +7,7 @@ function createWindow() {
         height: 800,
         backgroundColor: '#1e1e1e', // Dark theme background
         webPreferences: {
-            preload: path.join(__dirname, 'preload.js'),
+            preload: path.join(__dirname, 'preload.cjs'),
             nodeIntegration: false,
             contextIsolation: true,
         },
@@ -78,12 +78,17 @@ async function handleWriteFile(event, filePath, content) {
     await fs.writeFile(filePath, content, 'utf-8');
 }
 
+async function handleCreateDirectory(event, dirPath) {
+    await fs.mkdir(dirPath, { recursive: true });
+}
+
 
 app.whenReady().then(() => {
     ipcMain.handle('dialog:openDirectory', handleFileOpen);
     ipcMain.handle('fs:readDirectory', handleReadDirectory);
     ipcMain.handle('fs:readFile', handleReadFile);
     ipcMain.handle('fs:writeFile', handleWriteFile);
+    ipcMain.handle('fs:createDirectory', handleCreateDirectory);
 
     createWindow();
 

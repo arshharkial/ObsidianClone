@@ -72,7 +72,6 @@ a:hover {
 
 .cm-wiki-link {
   color: var(--accent-color);
-  cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
