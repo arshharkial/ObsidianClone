@@ -1,0 +1,17 @@
+services:
+  # Service name: builder
+  # Usage: docker-compose up builder
+  builder:
+    build: .
+    volumes:
+      # Mount the current directory to /app so artifacts are written back to host
+      # This allows the 'dist' folder to appear on your Mac after the build finishes
+      - .:/app
+      # Exclude node_modules from the volume mount to use the container's installed deps
+      # This prevents conflict between macOS and Linux native binaries
+      - /app/node_modules
+    environment:
+      - ELECTRON_CACHE=/app/.cache/electron
+      - ELECTRON_BUILDER_CACHE=/app/.cache/electron-builder
+    # Override command if you want to run specific npm scripts
+    # command: npm run lint

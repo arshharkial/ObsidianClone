@@ -1,0 +1,12 @@
+node_modules
+dist
+dist_electron
+release
+.git
+.gitignore
+.DS_Store
+*.log
+docker-compose.yml
+Dockerfile
+README.md
+docs
