@@ -1,0 +1,65 @@
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.sidebar-header {
+    padding: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    display: flex;
+    /* Ensure alignment */
+    align-items: center;
+}
+
+.file-list {
+    flex: 1;
+    overflow-y: auto;
+    padding-top: 5px;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    padding: 4px 10px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    transition: background-color 0.1s ease;
+}
+
+.file-item:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.file-item.selected {
+    background-color: var(--bg-tertiary);
+    /* Active state usually has a distinct background */
+    color: var(--text-primary);
+    /* Brighter text for selected */
+    border-left: 2px solid var(--accent-color);
+    /* Visual indicator */
+    padding-left: calc(var(--level-padding) - 2px);
+    /* Adjust padding if we dynamically set it, but here keep simple */
+}
+
+/* Adjust padding dynamically in JS but use base layout here */
+
+.icon {
+    margin-right: 6px;
+    display: flex;
+    align-items: center;
+}
+
+.name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

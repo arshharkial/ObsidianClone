@@ -1,0 +1,42 @@
+.editor-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+}
+
+.editor-header {
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.editor-scroll {
+    flex: 1;
+    overflow: auto;
+    /* CodeMirror handles its own scrolling usually, but wrapper needs to constrain it */
+}
+
+/* Customize CodeMirror to fill height and match theme better if needed */
+.codemirror-wrapper {
+    height: 100%;
+    font-size: 16px;
+}
+
+.cm-editor {
+    height: 100%;
+}
+
+.cm-scroller {
+    font-family: 'Inter', monospace;
+    /* Obsidian uses sans-serif primarily even for edit mode often, or mono. Let's stick to monospace for code */
+}
+
+.editor-loading {
+    padding: 20px;
+    color: var(--text-secondary);
+}
